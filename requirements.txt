@@ -1,0 +1,27 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# usde-operation — dependencies for crawl_asset_price_observed.ipynb
+#
+#   python -m venv .venv && source .venv/bin/activate   (Python 3.10+)
+#   pip install -r requirements.txt
+#
+# Notebook đã chạy ổn trên Python 3.10; tương thích 3.10–3.13.
+# ─────────────────────────────────────────────────────────────────────────────
+
+# --- Core runtime (bắt buộc để crawl + analytics) ---
+# Pin web3 6.15.1 (như env trading-core đã validate). web3 7.x kéo theo
+# hexbytes 1.x — bản này bỏ tiền tố "0x" ở HexBytes.hex(), làm _topics_match
+# trong seed_from_tx_hashes() so sánh lệch ("no matching log") và lưu tx_hash
+# không có "0x", lệch với DB cũ. Giữ web3 6.x ⇒ hexbytes 0.x ⇒ ".hex()" có "0x".
+web3==6.15.1           # JSON-RPC client: get_logs, contract.process_log
+hexbytes<1.0           # giữ ".hex()" trả về có tiền tố "0x" (an toàn, web3 6.x cũng cap)
+eth-utils>=2.2.0,<3    # event_abi_to_log_topic, to_checksum_address
+pandas>=2.0.0          # load_events / price_stats / list_deposit
+tqdm>=4.66.0           # progress bar khi migrate / seed
+
+# --- Jupyter (để mở & chạy notebook) ---
+jupyterlab>=4.0.0      # hoặc dùng `notebook` nếu thích classic UI
+ipykernel>=6.25.0      # kernel cho venv này
+ipywidgets>=8.0.0      # tqdm.auto cần widget này (hết warning "IProgress not found")
+
+# --- Optional: chỉ cần nếu làm thêm plot/analytics mở rộng ---
+matplotlib>=3.7.0
